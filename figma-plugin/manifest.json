@@ -1,0 +1,17 @@
+{
+  "name": "Urbanaut Banner Generator",
+  "id": "urbanaut-banner-generator",
+  "api": "1.0.0",
+  "main": "dist/code.js",
+  "ui": "dist/ui.html",
+  "editorType": ["figma"],
+  "networkAccess": {
+    "allowedDomains": [
+      "https://api.anthropic.com"
+    ],
+    "devAllowedDomains": [
+      "http://localhost:3456"
+    ],
+    "reasoning": "Claude API for summarisation, local proxy for scraping urbanaut.app"
+  }
+}

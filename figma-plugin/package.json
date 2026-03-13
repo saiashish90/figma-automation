@@ -1,0 +1,17 @@
+{
+  "name": "urbanaut-banner-generator",
+  "version": "1.0.0",
+  "description": "Figma plugin to generate event banners from urbanaut.app",
+  "scripts": {
+    "build": "node esbuild.config.mjs",
+    "watch": "node esbuild.config.mjs --watch"
+  },
+  "devDependencies": {
+    "@figma/plugin-typings": "^1.100.0",
+    "esbuild": "^0.20.0",
+    "typescript": "^5.4.0"
+  },
+  "dependencies": {
+    "sharp": "^0.34.5"
+  }
+}

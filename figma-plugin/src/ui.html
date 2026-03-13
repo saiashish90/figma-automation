@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 13px;
+      color: #333;
+      padding: 12px;
+      background: #fff;
+    }
+    h2 { font-size: 16px; margin-bottom: 8px; }
+    h3 { font-size: 14px; margin-bottom: 6px; color: #555; }
+
+    .section { margin-bottom: 16px; }
+    .hidden { display: none !important; }
+
+    label { display: block; font-size: 12px; font-weight: 500; margin-bottom: 4px; color: #555; }
+    textarea, input[type="text"], input[type="password"], select {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    textarea { resize: vertical; min-height: 80px; }
+
+    button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    button:hover { opacity: 0.85; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary { background: #18a0fb; color: #fff; }
+    .btn-secondary { background: #e8e8e8; color: #333; }
+    .btn-success { background: #1bc47d; color: #fff; }
+
+    .event-card {
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .event-card img {
+      width: 60px;
+      height: 60px;
+      object-fit: cover;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .event-card .info { flex: 1; min-width: 0; }
+    .event-card .info .title { font-weight: 600; font-size: 13px; margin-bottom: 2px; }
+    .event-card .info .meta { font-size: 11px; color: #888; }
+    .event-card input[type="checkbox"] { margin-top: 4px; flex-shrink: 0; }
+
+    .mapping-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .mapping-row label { width: 80px; margin-bottom: 0; flex-shrink: 0; }
+    .mapping-row select { flex: 1; }
+
+    .status {
+      padding: 8px 12px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    .status.info { background: #e8f4fd; color: #1a73e8; }
+    .status.error { background: #fce8e6; color: #d93025; }
+    .status.success { background: #e6f4ea; color: #1e8e3e; }
+
+    .progress { font-size: 12px; color: #666; margin-bottom: 8px; }
+
+    .download-link {
+      display: block;
+      padding: 8px 12px;
+      background: #f0f0f0;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      text-decoration: none;
+      color: #18a0fb;
+      font-weight: 500;
+      font-size: 12px;
+    }
+    .download-link:hover { background: #e0e0e0; }
+
+    .api-key-section {
+      display: flex;
+      gap: 6px;
+      align-items: flex-end;
+    }
+    .api-key-section input { flex: 1; }
+    .api-key-section button { flex-shrink: 0; height: 34px; }
+
+    .btn-row { display: flex; gap: 8px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <div class="section">
+    <h2>Urbanaut Banner Generator</h2>
+  </div>
+
+  <!-- Step 0: API Key (hidden when saved) -->
+  <div id="step-apikey" class="section hidden">
+    <label>Anthropic API Key</label>
+    <div class="api-key-section">
+      <input type="password" id="apikey-input" placeholder="sk-ant-..." />
+      <button class="btn-secondary" id="btn-toggle-key">Show</button>
+      <button class="btn-primary" id="btn-save-key">Save</button>
+    </div>
+    <p style="font-size: 11px; color: #888; margin-top: 4px;">Stored locally in your browser. Never sent anywhere except Anthropic's API.</p>
+  </div>
+
+  <!-- Show a small link to change key when it's already saved -->
+  <div id="apikey-saved" class="section hidden">
+    <p style="font-size: 11px; color: #1e8e3e;">API key saved. <a href="#" id="btn-change-key" style="color: #18a0fb;">Change</a></p>
+  </div>
+
+  <!-- Step 1: URL Input -->
+  <div id="step-urls" class="section">
+    <h3>Paste Event URLs</h3>
+    <textarea id="urls-input" placeholder="https://urbanaut.app/spot/event-name&#10;https://urbanaut.app/spot/another-event&#10;(one URL per line)"></textarea>
+    <div class="btn-row">
+      <button class="btn-primary" id="btn-scrape">Scrape Events</button>
+    </div>
+  </div>
+
+  <!-- Step 2: Event Selection -->
+  <div id="step-select" class="section hidden">
+    <h3>Select Events</h3>
+    <div id="events-list"></div>
+    <div class="btn-row">
+      <button class="btn-primary" id="btn-generate">Generate Banners</button>
+      <button class="btn-secondary" id="btn-remap">Remap Layers</button>
+      <button class="btn-secondary" id="btn-back">Back</button>
+    </div>
+  </div>
+
+  <!-- Step 3: Node Mapping (first run) -->
+  <div id="step-mapping" class="section hidden">
+    <h3>Map Template Layers</h3>
+    <p style="font-size: 12px; color: #666; margin-bottom: 8px;">Select which layer corresponds to each field. Select the template frame in Figma first.</p>
+    <div id="mapping-fields"></div>
+    <div class="btn-row">
+      <button class="btn-primary" id="btn-save-mapping">Save Mapping &amp; Continue</button>
+      <button class="btn-secondary" id="btn-refresh-nodes">Refresh Nodes</button>
+    </div>
+  </div>
+
+  <!-- Step 4: Progress -->
+  <div id="step-progress" class="section hidden">
+    <h3>Generating Banners</h3>
+    <div id="progress-text" class="progress"></div>
+    <div id="status-messages"></div>
+  </div>
+
+  <!-- Step 5: Done -->
+  <div id="step-done" class="section hidden">
+    <h3>Done!</h3>
+    <p style="font-size: 12px; color: #666; margin-bottom: 8px;">Template filled. Adjust text/layout in Figma, then export manually.</p>
+    <div class="btn-row">
+      <button class="btn-primary" id="btn-start-over">Generate More</button>
+      <button class="btn-secondary" id="btn-close">Close</button>
+    </div>
+  </div>
+
+  <!-- Status bar -->
+  <div id="global-status" class="hidden"></div>
+
+  <!-- INLINE_SCRIPT -->
+</body>
+</html>
